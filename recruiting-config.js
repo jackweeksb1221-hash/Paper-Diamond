@@ -15,8 +15,8 @@ window.RECRUITING = {
   },
   // Points a recruit needs from one school before he commits, by stars. "spread" makes some easier and some harder
   goal: { star2: 19000, star3: 25000, star4: 31000, star5: 34500, spread: 0.4 },
-  // Interest before anybody spends a point: up to this much, depending on the fit
-  firstLook: 900,
+  // Where every school starts with a recruit before it spends a point: up to "prestige" for the biggest name, plus "home" if he is from its area, or "region" if he is from its part of the country
+  baseline: { prestige: 2500, home: 2000, region: 1000 },
   // Weekly bonus for an A+ in his first, second and third priority, when you spend the full weekly cap on him. Lower grades and less spending get a share
   priority: { first: 650, second: 420, third: 250 },
   // Stars listen less to a smaller program. "gap" is how many prestige points short of what he expects cuts your points to nothing, "floor" is as bad as it gets.
@@ -24,13 +24,12 @@ window.RECRUITING = {
   bigProgram: { gap: 310, floor: 0.4, least: 0, most: 1 },
   // Every recruit a school has signed this year, past the "free" ones, takes this share off its points with everybody else
   crowd: { free: 2, perCommit: 0.08 },
-  offer: { points: 900, perSpot: 4 },                    // one-time boost, and how many offers can be out for each open spot
-  visit: { points: 900, win: 1.6, lose: 0.4, perWeek: 3 }, // one per recruit. Win the weekend and it is worth more, lose it and less
-  weekend: { perWin: 0.05 },                             // every weekend win adds this share to all your points that week, every loss takes it away
+  offer: { points: 900 },                                // one-time boost. A school can only have as many offers out as it has open spots
+  weekend: { perWin: 0.08 },                             // every weekend win adds this share to all your points that week, every loss takes it away
   // Some recruits are better or worse than their stars. "up" and "down" are rating points
   surprise: { better: 0.08, worse: 0.08, up: 11, down: 10 },
-  // Your assistants, when Staff is on. Good, but you can do better: they stop short of the full cap, and are slow to set up visits
-  staff: { effort: 0.9, visit: 0.2 },
+  // Your assistants, when Staff is on. Good, but you can do better: they stop short of the full cap
+  staff: { effort: 0.9 },
   // How the other schools behave. They follow every rule above
   cpu: {
     effort: 1,         // share of their points they use
@@ -38,13 +37,9 @@ window.RECRUITING = {
     perSpot: 1.7,         // recruits they go hard after for each open spot
     suitors2: 3, suitors3: 4, suitors4: 6, suitors5: 8,  // schools after one recruit, by stars
     judge: 9,             // how well they tell a race they can win from one they cannot. 0 is blind
-    low: 0.85,            // the least they put on somebody they are after, as a share of the cap. When you lead, the closest ones go to the full cap
+    low: 0.8,             // the least they put on somebody they are after, as a share of the cap. When you lead, the closest ones go to the full cap
     react: 1.8,           // how much higher he moves on their list when you take the lead
     reactors: 2,          // how many of the closest schools answer when you take the lead
-    visitFrom: 0.5,       // they save their visit until they are this far along to his goal, unless you take the lead
-    visit: 0.25,          // chance a week that they use their visit, when chasing another school, and when you just took the lead:
-    visitChase: 0.5,
-    visitLead: 0.9,
     quit: 0.6,            // chance a week they give up on a recruit they are about to lose
     quitAt: 0.85,         // "about to lose": on pace for less than this share of the leader's points
     starSpread: 70,       // higher means small schools try for stars more often
