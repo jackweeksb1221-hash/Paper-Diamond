@@ -14,16 +14,18 @@ window.RECRUITING = {
     board: 25,            // targets on your board
   },
   // Points a recruit needs from one school before it can offer him, by stars. "spread" makes some easier and some harder
-  goal: { star2: 16000, star3: 21000, star4: 26000, star5: 29000, spread: 0.4 },
-  // Points a school earns by itself every week, for an A+ in his first, second and third priority. Lower grades get a share
+  goal: { star2: 22000, star3: 28500, star4: 35500, star5: 39500, spread: 0.4 },
+  // Points a school earns by itself every week with every recruit, before what he wants. What you spend always counts in full on top
+  background: 700,
+  // And more every week for an A+ in his first, second and third priority. Lower grades get a share
   priority: { first: 650, second: 420, third: 250 },
-  // Stars listen less to a smaller program. "gap" is how many prestige points short of what he expects cuts your points to nothing, "floor" is as bad as it gets.
+  // A smaller program earns fewer of those points with stars. "gap" is how many prestige points short of what he expects cuts them to nothing, "floor" is as bad as it gets.
   // Every recruit cares a different amount. star2 to star5 is the least a recruit with that many stars cares (0 not at all, 1 fully),
   // and "blueMoon" is the chance that one does not care at all
-  bigProgram: { gap: 135, floor: 0.2, star2: 0, star3: 0.1, star4: 0.4, star5: 0.75, blueMoon: 0.01 },
-  // Every recruit a school has signed this year, past the "free" ones, takes this share off its points with everybody else
-  crowd: { free: 2, perCommit: 0.08 },
-  weekend: { perWin: 0.08 },                             // every weekend win adds this share to all your points that week, every loss takes it away
+  bigProgram: { gap: 80, floor: 0, star2: 0, star3: 0.1, star4: 0.4, star5: 0.75, blueMoon: 0.01 },
+  // Every recruit a school has signed this year, past the "free" ones, takes this share off those points with everybody else
+  crowd: { free: 2, perCommit: 0.13 },
+  weekend: { perWin: 0.08 },                             // every weekend win adds this share to those points that week, every loss takes it away
   // Some recruits are better or worse than their stars. "up" and "down" are rating points
   surprise: { better: 0.08, worse: 0.08, up: 11, down: 10 },
   // Your assistants, when Staff is on. Good, but you can do better: they stop short of the full cap
