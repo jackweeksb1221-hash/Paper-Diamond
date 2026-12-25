@@ -1,0 +1,14 @@
+// manual control, momentum and several runners at once
+const L=require('./lib'),X=require('./field-lib'),{ok}=L;(async()=>{const{b,p,errors}=await L.open();await X.install(p);const r=await p.evaluate(()=>{const o={},play=(bases,ctl,x={})=>F_.play(88,14,30,{diff:1,bases,...x},ctl);
+  // one reversal at full speed, measured against a runner of each kind
+  const turn=speed=>{let r,log=[];play([false,false,true,false],(L,t)=>{r=L.runners.find(x=>!x.isBatter);if(t>.3&&!r.k){r.k=1;PD.cmdRun()}if(t>1.1&&r.k===1){r.k=2;r.top=Math.abs(r.v);r.s1=r.s;r.t1=t;PD.cmdBack()}if(r.k===2){if(!r.back&&!r.out)log.push(r.v);r.max=Math.max(r.max||0,r.s);if(r.v<=-r.top*.98&&!r.back)r.back=t-r.t1;if(!r.stop&&r.v<=0)r.stop=t-r.t1}},{speed});return{coast:(r.max-r.s1)*90,stop:r.stop,full:r.back,home:r.s,jump:Math.max(...log.slice(1).map((v,i)=>Math.abs(v-log[i])))}};
+  o.avg=turn(1);o.fast=turn(1.13);o.slow=turn(.88);
+  // orders are the player's alone: on a grounder nobody unforced moves without one (a clean hit has always sent them one base)
+  let moved=0;for(let i=0;i<60;i++)PD.F&&F_.play(80,-5,-14,{diff:1,bases:[false,false,true,true]},(L,t)=>{for(const r of L.runners)if(!r.isBatter&&r.s!==r.origin&&!r.needsTag)moved++});o.moved=moved;
+  let all=null;play([false,true,true,true],(L,t)=>{if(t>1&&!L.k){L.k=1;PD.cmdRun()}if(t>1.3&&!all)all=L.runners.filter(r=>!r.out).map(r=>[r.origin,+r.s.toFixed(2),r.target])});o.all=all;
+  let tap=null;play([false,false,true,false],(L,t)=>{const r=L.runners.find(x=>!x.isBatter);if(t>.4&&!L.k){L.k=1;PD.cmdBase(3)}if(t>.9&&!tap)tap=[r.origin,r.target,r.s>2.05]});o.tap=tap;
+  let bk=null;play([false,false,true,false],(L,t)=>{const r=L.runners.find(x=>!x.isBatter);if(t>.4&&!L.k){L.k=1;PD.cmdBase(3)}if(t>1&&L.k===1){L.k=2;PD.cmdBack()}if(t>1.05&&!bk)bk=r.target});o.bk=bk;
+  // the defense sees what the runner does, not the button: heading is noticed late
+  let lag=null;play([false,false,true,false],(L,t)=>{const r=L.runners.find(x=>!x.isBatter);if(t>.3&&!L.k){L.k=1;PD.cmdRun()}if(t>1.3&&L.k===1){L.k=2;L.tt=t;PD.cmdBack()}if(L.k===2&&r.sd<0&&lag==null)lag=t-L.tt});o.lag=lag;return o});console.log(JSON.stringify(r));
+  ok(r.avg.coast>1&&r.avg.coast<8,'he drifts a few feet before turning');ok(r.avg.full>.3&&r.avg.full<.9,'back to full speed in well under a second');ok(r.fast.full<=r.slow.full+.12,'quick and slow runners both turn believably');ok(r.avg.jump<9,'speed changes smoothly, no instant flip');
+  ok(r.moved===0,'unforced runners never move on their own');ok(r.all&&r.all.length>=3&&r.all.every(x=>x[1]>x[0]),'Run sends every runner');ok(r.tap&&r.tap[1]===3&&r.tap[2],'tapping a base sends him');ok(r.bk===2,'Back brings him back');ok(r.lag>.25,'fielders notice a reversal late');ok(!errors.length,'no errors '+errors.slice(0,2));await b.close();L.done()})();

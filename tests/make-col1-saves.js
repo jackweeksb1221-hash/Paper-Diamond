@@ -1,0 +1,3 @@
+// makes saves from the first college version (32 made-up schools), to check they still open: node tests/make-col1-saves.js
+const fs=require('fs'),L=require('./lib');(async()=>{const{b,p}=await L.open({file:'snapshots/J-college.html'});const put=async n=>fs.writeFileSync(__dirname+`/col1-${n}.json`,await p.evaluate(()=>localStorage.getItem('pd-season-v1')));
+await p.evaluate(()=>{PD.newCollege('Doodlers',1);PD.startCollege(1);PD.simBig(20)});await put('mid');await p.evaluate(()=>{PD.simBig(162);PD.showHub('play');document.querySelector('[data-act=simpo],[data-act=simgame]').click()});await put('post');await b.close()})()
