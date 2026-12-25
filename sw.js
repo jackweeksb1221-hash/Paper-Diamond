@@ -1,8 +1,8 @@
 // Keeps a copy of the game on the phone so it opens with no internet.
 // With internet it always looks for the newest version first, so an update to index.html shows up the next time the game is opened.
 // Saved seasons are not kept here and are never touched.
-const NAME = 'paper-diamond-v1';
-const FILES = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
+const NAME = 'paper-diamond-v2';
+const FILES = ['./', 'recruiting-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
