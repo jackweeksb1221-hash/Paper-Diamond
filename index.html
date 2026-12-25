@@ -2376,7 +2376,7 @@ function vRank(){const T1=S.teams.length,o=ranking(),N=topN(),k=o.indexOf(0),wk=
 // Every school has one pool of points a week for recruits. Points pile up on a recruit, with a bonus for how well the school fits
 // his three priorities. The first school to reach his goal gets him. If nobody does, he picks the leader on signing day.
 // Every number is in recruiting-config.js. The copy here is the same, for when this file is opened by itself.
-const RCF=((a,b)=>{const mix=(a,b)=>{for(const k in a)if(b&&typeof b==='object'){if(typeof a[k]==='object')mix(a[k],b[k]);else if(Number.isFinite(b[k]))a[k]=b[k]}return a};return mix(a,b)})(/*CONFIG*/{pool:{start:5000,prestige:4000,perGoal:100},spend:{weeklyCap:1000,tap:100,slide:50,board:25},goal:{star2:16000,star3:21000,star4:26000,star5:29000,spread:0.4},priority:{first:650,second:420,third:250},bigProgram:{gap:135,floor:0.25,least:0,most:1},crowd:{free:2,perCommit:0.08},weekend:{perWin:0.08},surprise:{better:0.08,worse:0.08,up:11,down:10},staff:{effort:0.9},cpu:{effort:1,board:9,perSpot:1.7,suitors2:3,suitors3:4,suitors4:6,suitors5:8,judge:9,low:0.8,react:1.8,reactors:2,quit:0.6,quitAt:0.85,starSpread:80}}/*END*/,window.RECRUITING);
+const RCF=((a,b)=>{const mix=(a,b)=>{for(const k in a)if(b&&typeof b==='object'){if(typeof a[k]==='object')mix(a[k],b[k]);else if(Number.isFinite(b[k]))a[k]=b[k]}return a};return mix(a,b)})(/*CONFIG*/{pool:{start:5000,prestige:4000,perGoal:100},spend:{weeklyCap:1000,tap:100,slide:50,board:25},goal:{star2:16000,star3:21000,star4:26000,star5:29000,spread:0.4},priority:{first:650,second:420,third:250},bigProgram:{gap:135,floor:0.2,star2:0,star3:0.1,star4:0.4,star5:0.75,blueMoon:0.01},crowd:{free:2,perCommit:0.08},weekend:{perWin:0.08},surprise:{better:0.08,worse:0.08,up:11,down:10},staff:{effort:0.9},cpu:{effort:1,board:9,perSpot:1.7,suitors2:3,suitors3:4,suitors4:6,suitors5:8,judge:9,low:0.8,react:1.8,reactors:2,quit:0.6,quitAt:0.85,starSpread:80}}/*END*/,window.RECRUITING);
 // a prospect (S.rc): st stars, pw his three priorities, goal points to commit, lv how much he cares about a big program,
 // c the other schools [id, points, points a week].
 // Yours: pt points, a points a week, b on your board, on you have gone after him, x the staff leaves him alone, no: schools that gave up on him and cannot come back. to: his school, wk: the week he chose
@@ -2425,8 +2425,10 @@ function grd(){const k=[S.year,S.round,S.phase].join();if(GRD&&GRD.k===k&&GRD.s=
 // a school's grade from 0 to 99 in one of the things recruits care about
 function gradeOf(id,k,r){const g=grd()[id];if(k==='home')return{1:95,0.2:65}[near(r.home,S.teams[id].cf)]||28;if(k==='play'){const j=r.pos+r.p+r.st;return g.play[j]??(g.play[j]=Math.round(5+90*(early(S.teams[id],{p:r.p,pos:r.pos,ovr:estO(r.st)})+.8)/1.8))}return clamp(g[k],0,99)}
 const PRI=['first','second','third'],bonusOf=(id,r,i)=>RCF.priority[PRI[i]]*gradeOf(id,r.pw[i],r)/95,fitOf=(id,r)=>r.pw.reduce((s,k,i)=>s+gradeOf(id,k,r)*(3-i),0)/570;
+// how much he minds a small school, 0 to 1. Better players mind more, except the rare one who does not care at all
+const careOf=r=>{const l=RCF.bigProgram['star'+r.st]||0;return r.lv?l+(1-l)*r.lv:0};
 // the share of its points that gets through when a school is smaller than he had in mind
-const reachOf=(id,r)=>clamp(1-Math.max(0,NEEDP[r.st]-(S.teams[id].pr??50))/RCF.bigProgram.gap*r.lv,RCF.bigProgram.floor,1),classN=id=>{const g=grd();if(!g.n){g.n=S.teams.map(()=>0);for(const r of S.rc)if(r.to>=0&&r.to!=null)g.n[r.to]++}return g.n[id]},
+const reachOf=(id,r)=>clamp(1-Math.max(0,NEEDP[r.st]-(S.teams[id].pr??50))/RCF.bigProgram.gap*careOf(r),RCF.bigProgram.floor,1),classN=id=>{const g=grd();if(!g.n){g.n=S.teams.map(()=>0);for(const r of S.rc)if(r.to>=0&&r.to!=null)g.n[r.to]++}return g.n[id]},
   // a class that is filling up has less to offer the next recruit
   crowdOf=id=>Math.max(.3,1-RCF.crowd.perCommit*Math.max(0,classN(id)-RCF.crowd.free));
 // points in an ordinary week: what the school earns by itself for the three things he wants, plus a points spent on him
@@ -2441,7 +2443,7 @@ function paceOf(r){const W=weeksLeft();let b=null;for(const[id,p,a]of fieldOf(r)
 function outlook(r,id,own,a){let T=weeksLeft(),best=0;const L=[];for(const c of r.c)if(c[0]!==id)L.push([c[1],wkPts(c[0],r,c[2])]);if(id&&r.on)L.push([r.pt,wkPts(0,r,r.a)]);const g=wkPts(id,r,a);L.push([own,g]);for(const[p,x]of L)if(x)T=Math.min(T,Math.max(0,(r.goal-p)/x));L.pop();for(const[p,x]of L)best=Math.max(best,p+x*T);return(own+g*T)/Math.max(400,best)}
 // ---- the class
 // priorities, goal and the rest of what makes a recruiting race. first: something he has to care about
-function newRec(r,first){const k=shuffle(Object.keys(WANT));if(WANT[first])k.unshift(first);r.pw=[...new Set(k)].slice(0,3);r.goal=Math.round(RCF.goal['star'+r.st]*(1+rand(-1,1)*RCF.goal.spread)/50)*50;r.lv=Math.round(rand(RCF.bigProgram.least,RCF.bigProgram.most)*100)/100;
+function newRec(r,first){const k=shuffle(Object.keys(WANT));if(WANT[first])k.unshift(first);r.pw=[...new Set(k)].slice(0,3);r.goal=Math.round(RCF.goal['star'+r.st]*(1+rand(-1,1)*RCF.goal.spread)/50)*50;r.lv=Math.random()<RCF.bigProgram.blueMoon?0:Math.round(rand(.01,1)*100)/100;
   Object.assign(r,{pt:0,a:0});r.pt=0}
 function makeClass(){S.rc=[];S.rv=4;delete S.rr;const add=st=>{const pit=Math.random()<0.4?1:0,p=newPlayer(pit,true),B={C:{fld:6,spd:-10,arm:5},'1B':{pow:7,fld:-6,spd:-5},'2B':{con:3,spd:4,fld:3,pow:-3},'3B':{pow:3,arm:6},SS:{fld:7,arm:5,spd:4,pow:-5},LF:{pow:4,fld:-2},CF:{spd:9,fld:5},RF:{arm:8,pow:3}}[p.pos]||{},base={},X=RCF.surprise,x=Math.random(),up=st<5&&x<X.better?1:st>2&&x>1-X.worse?-1:0,t=(S.col===2?STT[st]+gauss()*4:31+st*5.2+gauss()*2)+(up>0?X.up:up?-X.down:0);delete S.P[p.id];
     for(const k in p.r)base[k]=rt(t+(B[k]||0),S.col===2?9:6);const ovr=pit?ovrP(base):ovrH(base,p.pos),r={fn:p.fn,ln:p.ln,pos:p.pos,p:pit,num:p.num||0,st,home:Math.random()<0.1?me().cf:irand(0,cfs().length-1),base,ovr,cap:rollCap(ovr,1,(st-3)*1.5+up*7),c:[],to:null};newRec(r);S.rc.push(r)};
@@ -2462,7 +2464,7 @@ function roomAll(all){const R=S.teams.map(t=>{const x=[1,1];for(const id of t.ro
 const VAL=[0,0,1,2,3.6,6],chance=o=>1/(1+Math.exp((1-o)*RCF.cpu.judge));
 // what he is worth to a school that has room: stars, a hole to fill, the fit, and whether he would listen
 const wishOf=(id,r,need)=>wishBase(id,r,need)*(.2+1.4*fitOf(id,r));
-function wishBase(id,r,need){const pr=S.teams[id].pr??50;return VAL[r.st]*(need.has(r.p?'P':r.pos)?1.6:.8)*Math.exp(-offBy(pr,r.st)*(pr<NEEDP[r.st]?.25+.75*r.lv:1)/RCF.cpu.starSpread)}
+function wishBase(id,r,need){const pr=S.teams[id].pr??50;return VAL[r.st]*(need.has(r.p?'P':r.pos)?1.6:.8)*Math.exp(-offBy(pr,r.st)*(pr<NEEDP[r.st]?.25+.75*careOf(r):1)/RCF.cpu.starSpread)}
 function cpuPlan(f=0){const C=RCF.cpu,cap=RCF.spend.weeklyCap,W=weeksLeft(),R=roomAll(),by=S.teams.map(()=>[]),max=[0,0,C.suitors2,C.suitors3,C.suitors4,C.suitors5],push=[],cut=[];if(!W)return;
   for(const r of S.rc)if(r.to==null)for(const c of r.c)by[c[0]].push([r,c]);
   const T=S.teams.filter(t=>!t.user).map(t=>{const need=new Set(needsNow(t,R[t.id]));let L=by[t.id].filter(([r,c])=>{if(R[t.id][+!!r.p]>0&&!(c[1]&&Math.random()<C.quit&&outlook(r,t.id,c[1],c[2]||cap)<(c[2]?C.quitAt:1)))return true;r.c=r.c.filter(x=>x!==c);(r.no||(r.no=[])).push(t.id);return false});return{t,id:t.id,need,L,all:null,sort:(t.pr??50)+rand(0,45)}}).sort((a,b)=>b.sort-a.sort);

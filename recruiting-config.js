@@ -18,8 +18,9 @@ window.RECRUITING = {
   // Points a school earns by itself every week, for an A+ in his first, second and third priority. Lower grades get a share
   priority: { first: 650, second: 420, third: 250 },
   // Stars listen less to a smaller program. "gap" is how many prestige points short of what he expects cuts your points to nothing, "floor" is as bad as it gets.
-  // Every recruit cares a different amount, from "least" to "most"
-  bigProgram: { gap: 135, floor: 0.25, least: 0, most: 1 },
+  // Every recruit cares a different amount. star2 to star5 is the least a recruit with that many stars cares (0 not at all, 1 fully),
+  // and "blueMoon" is the chance that one does not care at all
+  bigProgram: { gap: 135, floor: 0.2, star2: 0, star3: 0.1, star4: 0.4, star5: 0.75, blueMoon: 0.01 },
   // Every recruit a school has signed this year, past the "free" ones, takes this share off its points with everybody else
   crowd: { free: 2, perCommit: 0.08 },
   weekend: { perWin: 0.08 },                             // every weekend win adds this share to all your points that week, every loss takes it away
