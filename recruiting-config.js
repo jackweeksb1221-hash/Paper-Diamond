@@ -19,7 +19,7 @@ window.RECRUITING = {
   priority: { first: 650, second: 420, third: 250 },
   // Stars listen less to a smaller program. "gap" is how many prestige points short of what he expects cuts your points to nothing, "floor" is as bad as it gets.
   // Every recruit cares a different amount, from "least" to "most"
-  bigProgram: { gap: 310, floor: 0.4, least: 0, most: 1 },
+  bigProgram: { gap: 135, floor: 0.25, least: 0, most: 1 },
   // Every recruit a school has signed this year, past the "free" ones, takes this share off its points with everybody else
   crowd: { free: 2, perCommit: 0.08 },
   weekend: { perWin: 0.08 },                             // every weekend win adds this share to all your points that week, every loss takes it away
@@ -39,6 +39,6 @@ window.RECRUITING = {
     reactors: 2,          // how many of the closest schools answer when you take the lead
     quit: 0.6,            // chance a week they give up on a recruit they are about to lose
     quitAt: 0.85,         // "about to lose": on pace for less than this share of the leader's points
-    starSpread: 70,       // higher means small schools try for stars more often
+    starSpread: 80,       // higher means small schools try for stars more often
   },
 };
