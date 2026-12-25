@@ -1,7 +1,7 @@
 // Paper Diamond: every number that balances recruiting, in one place.
 // Change a number, save the file next to index.html, and open the game again. A number that is missing or not a number is ignored.
 window.RECRUITING = {
-  // What a school can spend each week, on scouting and on recruits together. Nothing carries over
+  // What a school can spend each week, on all its recruits together. Nothing carries over
   pool: {
     start: 5000,          // every school gets at least this
     prestige: 4000,       // the biggest program gets this much on top, smaller ones a share of it
@@ -27,7 +27,6 @@ window.RECRUITING = {
   offer: { points: 900, perSpot: 4 },                    // one-time boost, and how many offers can be out for each open spot
   visit: { points: 900, win: 1.6, lose: 0.4, perWeek: 3 }, // one per recruit. Win the weekend and it is worth more, lose it and less
   weekend: { perWin: 0.05 },                             // every weekend win adds this share to all your points that week, every loss takes it away
-  scout: { cost1: 100, cost2: 200, cost3: 300, share: 0.25 }, // narrows his overall, then shows his ratings, then his potential and whether his stars are right. "share" is the most of a week's points it can use
   // Some recruits are better or worse than their stars. "up" and "down" are rating points
   surprise: { better: 0.08, worse: 0.08, up: 11, down: 10 },
   // Your assistants, when Staff is on. Good, but you can do better: they stop short of the full cap, and are slow to set up visits
