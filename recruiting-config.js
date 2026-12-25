@@ -13,18 +13,15 @@ window.RECRUITING = {
     slide: 50,            // the slider's smallest step
     board: 25,            // targets on your board
   },
-  // Points a recruit needs from one school before he commits, by stars. "spread" makes some easier and some harder
-  goal: { star2: 19000, star3: 25000, star4: 31000, star5: 34500, spread: 0.4 },
-  // Where every school starts with a recruit before it spends a point: up to "prestige" for the biggest name, plus "home" if he is from its area, or "region" if he is from its part of the country
-  baseline: { prestige: 2500, home: 2000, region: 1000 },
-  // Weekly bonus for an A+ in his first, second and third priority, when you spend the full weekly cap on him. Lower grades and less spending get a share
+  // Points a recruit needs from one school before it can offer him, by stars. "spread" makes some easier and some harder
+  goal: { star2: 16000, star3: 21000, star4: 26000, star5: 29000, spread: 0.4 },
+  // Points a school earns by itself every week, for an A+ in his first, second and third priority. Lower grades get a share
   priority: { first: 650, second: 420, third: 250 },
   // Stars listen less to a smaller program. "gap" is how many prestige points short of what he expects cuts your points to nothing, "floor" is as bad as it gets.
   // Every recruit cares a different amount, from "least" to "most"
   bigProgram: { gap: 310, floor: 0.4, least: 0, most: 1 },
   // Every recruit a school has signed this year, past the "free" ones, takes this share off its points with everybody else
   crowd: { free: 2, perCommit: 0.08 },
-  offer: { points: 900 },                                // one-time boost. A school can only have as many offers out as it has open spots
   weekend: { perWin: 0.08 },                             // every weekend win adds this share to all your points that week, every loss takes it away
   // Some recruits are better or worse than their stars. "up" and "down" are rating points
   surprise: { better: 0.08, worse: 0.08, up: 11, down: 10 },
